@@ -16,13 +16,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="Lokma İngilizce — Her gün 5 dakikada İngilizce">
 <meta property="og:description" content="5 kelime, mini test, günün kalıbı ve gerçek hayatta bir görev. Her gün küçük bir lokma.">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tassamet47.github.io/lokma/">
+<meta property="og:image" content="https://tassamet47.github.io/lokma/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <!-- Kutlama efekti: github.com/catdad/canvas-confetti (ISC) -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 <script src="data.js"></script>
+<script src="share.js"></script>
 <style>
 :root{
   --bg:#F4F3FF; --surface:#FFFFFF; --surface-2:#F0EEFF; --ink:#16133A; --muted:#6C6893; --line:#E3E0F7;
@@ -266,6 +273,9 @@ textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(-
 .badge-it b{display:block;font-size:13px;margin-top:6px;line-height:1.25}
 .badge-it span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.3}
 .badge-it.lock{opacity:.45;filter:grayscale(1)}
+button.badge-it{font:inherit;color:inherit;width:100%;cursor:pointer;transition:transform .1s}
+button.badge-it:active{transform:scale(.96)}
+.share-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .journal-item{padding:12px 0;border-top:1px solid var(--line)}
 .journal-item:first-child{border-top:0}
 .journal-item .d{font-size:12.5px;color:var(--muted);font-weight:600}
@@ -337,6 +347,12 @@ ol.howto li::marker{font-weight:700;color:var(--accent)}
 // Bağış bağlantısı (Shopier: "Bir Kahve Ismarla – Her Gün 1 Proje")
 const DONATE_URL = "https://www.shopier.com/TheGELISIM/54128400";
 const KEY = "lokma-ingilizce-v1";
+const SITE_URL = "https://tassamet47.github.io/lokma/";
+// Paylaşım kartı ayarları (share.js)
+if(window.Paylas) Paylas.init({name:"Lokma İngilizce",slug:"lokma",url:SITE_URL,logo:"Aa",c1:"#4B2FE8",c2:"#7A5CFF",deep:"#2A1A9E",sun:"#FFD43B",
+  display:"Bricolage Grotesque",sans:"DM Sans",pitch:"Her gün 5 dakikada İngilizce · ücretsiz",
+  invite:"Her gün 5 dakikada İngilizce öğreniyorum: 5 kelime, mini test, bir kalıp. Ücretsiz ve reklamsız, sen de dene 👇"});
+const MILESTONES = [3,7,14,21,30,50,75,100,150,200,250,300,365];
 const WORDS_PER_DAY = 5;
 const MAX_SWAPS = 2;
 const INTERVALS = {1:1, 2:2, 3:4, 4:7, 5:15, 6:30}; // kutu → kaç gün sonra tekrar
@@ -533,6 +549,34 @@ const BADGES=[
   {e:"🚀",n:"500 puan",d:"500 puana ulaş",t:s=>s.xp>=500}
 ];
 
+/* ============ PAYLAŞIM ============ */
+function earnedNames(s){ return BADGES.filter(b=>b.t(s)).map(b=>b.n); }
+function shareStreak(){
+  if(!window.Paylas) return;
+  const s=stats(), got=earnedNames(s).length, d=S.days[todayKey()], done=isFull(d);
+  const card= s.streak>0
+    ? {kicker:"Günlük seri",big:s.streak,unit:"gün",title:done?"Bugünün lokması tamam!":"İngilizce yolculuğum sürüyor",
+       text:`🔥 Lokma İngilizce'de ${s.streak} günlük serim var, şimdiye kadar ${s.words} kelime öğrendim! Her gün 5 dakika, ücretsiz. Sen de dene:`}
+    : {kicker:"İlerlemem",big:s.words,unit:"kelime",title:"İngilizce yolculuğuma başladım!",
+       text:`📚 Lokma İngilizce ile her gün 5 dakikada İngilizce öğreniyorum, şimdiden ${s.words} kelime! Sen de dene:`};
+  Paylas.open(Object.assign(card,{name:S.name,sub:`${S.level} seviye · her gün 5 kelime, bir kalıp ve gerçek hayatta bir görev`,
+    stats:[[s.words,"kelime"],[s.xp,"puan"],[got+"/"+BADGES.length,"rozet"]]}));
+}
+function shareBadge(n){
+  const b=BADGES.find(x=>x.n===n); if(!b||!window.Paylas) return;
+  const s=stats();
+  Paylas.open({heading:"Rozetini paylaş",name:S.name,kicker:"Yeni rozet",emoji:b.e,title:b.n,sub:b.d+" ✓",
+    stats:[[s.streak,"gün seri"],[s.words,"kelime"],[s.xp,"puan"]],
+    text:`🏅 Lokma İngilizce'de "${b.n}" rozetini kazandım! Her gün 5 dakikada İngilizce, ücretsiz. Sen de dene:`});
+}
+// Gün tamamlanınca: yeni rozet ya da seri kilometre taşı varsa paylaşmayı öner
+function shareMoment(){
+  const s=stats(), got=earnedNames(s), seen=Array.isArray(S.bseen)?S.bseen:[], fresh=got.filter(n=>!seen.includes(n));
+  S.bseen=got; save();
+  if(fresh.length) setTimeout(()=>shareBadge(fresh[fresh.length-1]),1900);
+  else if(MILESTONES.includes(s.streak)) setTimeout(shareStreak,1900);
+}
+
 /* ============ PWA (telefona kurulum) ============ */
 let installEvt=null;
 function isStandalone(){ return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }
@@ -590,6 +634,7 @@ function renderToday(s){
     html+=`<div class="card done-card"><div class="big-emoji">🎉</div><h2 class="mt8">${s.streak} günlük seri!</h2>
       <p class="muted mt8">Bugün <span class="xp-pop">${ic("zap")}+${dayXP(d)}</span> puan kazandın.</p>
       <div class="countdown"><span>Yeni lokma</span><b id="countdown">--:--:--</b></div>
+      <div class="share-row"><button class="btn sun" data-action="share">${ic("share")} Başarını paylaş</button></div>
       ${s.due?`<button class="btn primary big mt16" data-action="start-review">${ic("repeat")} ${s.due} kelimeyi tekrar et</button>`:""}</div>`;
   }
   html+=`<div class="steps-list">${STEPS.map((st,i)=>{ const done=!!d.s[st.id];
@@ -794,7 +839,7 @@ function renderProgress(s){
   const monthName=first.toLocaleDateString("tr-TR",{month:"long",year:"numeric"});
   const notes=Object.entries(S.days).filter(([,d])=>d.note&&d.note.trim()).sort((a,b)=>b[0].localeCompare(a[0]));
   const got=new Set(BADGES.filter(b=>b.t(s)).map(b=>b.n));
-  $("#view-progress").innerHTML=`<h2 style="margin:6px 2px 14px">İlerlemen</h2>
+  $("#view-progress").innerHTML=`<div class="row" style="margin:6px 2px 14px"><h2 class="grow">İlerlemen</h2><button class="btn sun sm" data-action="share">${ic("share")} Paylaş</button></div>
   <div class="stats">
     <div class="stat hl"><b>${s.streak} 🔥</b><span>günlük seri</span></div>
     <div class="stat"><b>${s.words}</b><span>öğrenilen kelime</span></div>
@@ -806,8 +851,8 @@ function renderProgress(s){
     <div class="row mt12 tiny muted" style="justify-content:center;gap:14px"><span class="row" style="gap:5px"><i style="width:12px;height:12px;border-radius:4px;background:var(--accent);display:inline-block"></i>Tamamlandı</span><span class="row" style="gap:5px"><i style="width:12px;height:12px;border-radius:4px;background:var(--accent-soft);display:inline-block"></i>Yarım</span></div></div>
   <div class="card"><div class="row"><div class="grow"><b>Seviye: ${S.level} · ${LEVEL_INFO[S.level][0]}</b><div class="small muted">${WORDS[S.level].length-S.cursor[S.level]} yeni kelime kaldı bu seviyede</div></div></div>
     <div class="bar mt12"><i style="width:${Math.min(100,S.cursor[S.level]/WORDS[S.level].length*100)}%"></i></div></div>
-  <div class="section-title"><h3>Rozetler</h3><span class="tiny muted">${got.size}/${BADGES.length}</span></div>
-  <div class="badges">${BADGES.map(b=>`<div class="badge-it ${got.has(b.n)?"":"lock"}"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div>
+  <div class="section-title"><h3>Rozetler</h3><span class="tiny muted">${got.size}/${BADGES.length}${got.size?" · paylaşmak için dokun":""}</span></div>
+  <div class="badges">${BADGES.map(b=>got.has(b.n)?`<button class="badge-it" data-action="share-badge" data-n="${esc(b.n)}"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></button>`:`<div class="badge-it lock"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div>
   ${notes.length?`<div class="section-title"><h3>İngilizce defterim</h3><span class="tiny muted">${notes.length} not</span></div>
   <div class="card">${notes.slice(0,60).map(([k,d])=>`<div class="journal-item"><div class="d">${fmt(k,{day:"numeric",month:"long",year:"numeric"})}</div><div class="t">${esc(TASKS[d.t]?.text||"")}</div><p>${esc(d.note)}</p></div>`).join("")}</div>`:""}`;
 }
@@ -828,6 +873,7 @@ function renderSettings(){
   <div class="card"><h3 class="mb12">Görünüm</h3>${seg("set-theme",S.theme,[["auto","Otomatik"],["light","Açık"],["dark","Koyu"]])}</div>
   <div class="card"><h3>Uygulama</h3>
     <div class="set-row"><div class="l"><b>Telefonuna kur</b><span>${isStandalone()?"Zaten uygulama olarak açıksın ✓":"Ana ekrandan tek dokunuşla aç"}</span></div>${isStandalone()?"":`<button class="btn sm primary" data-action="install">Kur</button>`}</div>
+    <div class="set-row"><div class="l"><b>Arkadaşına öner</b><span>Lokma'yı WhatsApp, Instagram ve diğerlerinde paylaş</span></div><button class="btn sm sun" data-action="invite" aria-label="Arkadaşına öner">${ic("share")}</button></div>
     <div class="set-row"><div class="l"><b>Yedeği indir</b><span>İlerlemeni dosya olarak sakla</span></div><button class="btn sm" data-action="export">${ic("download")}</button></div>
     <div class="set-row"><div class="l"><b>Yedekten yükle</b><span>Başka cihazdan taşı</span></div><button class="btn sm" data-action="import">${ic("upload")}</button></div>
     <div class="set-row"><div class="l"><b>Nasıl çalışır?</b><span>Kısa tanıtım</span></div><button class="btn sm" data-action="about">Aç</button></div>
@@ -911,6 +957,9 @@ document.addEventListener("click",e=>{
     case "r-show": if(!flow.shown){ flow.shown=true; drawReview(true); } break;
     case "r-good": grade(true); break;
     case "r-bad": grade(false); break;
+    case "share": shareStreak(); break;
+    case "share-badge": shareBadge(el.dataset.n); break;
+    case "invite": if(window.Paylas) Paylas.invite(); break;
     case "install": doInstall(); break;
     case "hide-install": S.installHidden=true; save(); render(); break;
     case "dismiss-levelup": delete S.levelUp; save(); render(); break;
@@ -933,7 +982,7 @@ function closeSheetIfOpen(){ if($("#modal").classList.contains("show")) closeShe
 function setLevel(l){ if(!LEVEL_INFO[l]) return; S.level=l; delete S.levelUp; save(); }
 function afterStep(pre){
   const d=today();
-  if(isFull(d)){ celebrate(true); const s=stats(); toast(`Bugünün lokması tamam! ${s.streak} günlük seri 🔥`); }
+  if(isFull(d)){ celebrate(true); const s=stats(); toast(`Bugünün lokması tamam! ${s.streak} günlük seri 🔥`); shareMoment(); }
   else{ const nx=STEPS.find(st=>!d.s[st.id]); if(nx) toast(`${pre||"Güzel!"} Sıradaki: ${nx.title}`); }
 }
 document.addEventListener("input",e=>{
@@ -962,6 +1011,7 @@ setInterval(tick,1000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tick(); });
 
 applyTheme();
+if(!Array.isArray(S.bseen)){ S.bseen=earnedNames(stats()); save(); }
 if(!storageOK) $("#storageBanner").classList.add("show");
 const start=location.hash.slice(1);
 go(VIEWS.some(v=>v[0]===start)?start:"today");

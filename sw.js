@@ -1,8 +1,8 @@
 // Lokma İngilizce — çevrimdışı çalışma (service worker)
 // Sayfa her açılışta önce internetten güncellenir; internet yoksa kayıtlı kopya açılır.
 // İçerikte büyük bir değişiklik yaparsan aşağıdaki sürüm numarasını artır (v1 → v2).
-const CACHE = "lokma-ingilizce-v2";
-const CORE = ["./", "./index.html", "./data.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "lokma-ingilizce-v3";
+const CORE = ["./", "./index.html", "./data.js", "./share.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -20,8 +20,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
 
   // Sayfa ve içerik dosyası: önce internet, olmazsa kayıtlı kopya
-  if (req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith("/data.js"))) {
-    const key = req.mode === "navigate" ? "./index.html" : "./data.js";
+  if (req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith(".js"))) {
+    const key = req.mode === "navigate" ? "./index.html" : "./" + url.pathname.split("/").pop();
     e.respondWith(
       fetch(req).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
