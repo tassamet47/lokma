@@ -16,12 +16,3 @@ Seri, puan, takvim, rozetler, yedekleme, açık/koyu tema vardır. Veriler yaln�
 - `data.js`: kelimeler (A1–B2, ~400), kalıplar ve görevler. Yeni içerik eklemek için buraya satır ekle.
 - `sw.js`, `manifest.webmanifest`, `icon-*.png`: telefona kurulum ve internetsiz çalışma
 
-## Yayınlama (GitHub Pages)
-1. GitHub'da `gunluk-ingilizce` adında **Public** bir repo aç.
-2. Bu klasördeki dosyaların hepsini repoya yükle (Add file → Upload files).
-3. Settings → Pages → Branch: `main`, klasör: `/ (root)` → Save.
-4. Birkaç dakika sonra site `https://KULLANICI_ADIN.github.io/gunluk-ingilizce/` adresinde açılır.
-
-## Ayarlar
-- Bağış bağlantısı: `index.html` içindeki `DONATE_URL` satırı.
-- İçeriği güncellediğinde `sw.js` içindeki `lokma-ingilizce-v1` sürümünü artırmak, eski önbelleği temizler.
