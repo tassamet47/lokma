@@ -128,6 +128,8 @@ h3{font-size:17px;font-weight:700}
   clip-path:circle(50% at 50% 50%);-webkit-mask:radial-gradient(circle at 18% 22%,transparent 34px,#000 35px);mask:radial-gradient(circle at 18% 22%,transparent 34px,#000 35px)}
 .hero>*{position:relative}
 .hero .lv{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.hero [data-3d]{position:absolute;z-index:1;right:2px;bottom:4px;width:128px;height:118px}
+.hero .chips{padding-right:104px}
 .hero h1{color:#fff;margin:12px 0 4px;font-size:28px}
 .hero p{opacity:.85;font-size:15px;max-width:72%}
 .ring{position:absolute;right:20px;top:20px;width:64px;height:64px}
@@ -634,6 +636,7 @@ function renderToday(s){
   const C=2*Math.PI*26, off=C*(1-n/STEPS.length);
   let html=`<div class="hello"><h2>${greet()} 👋</h2><div class="date">${fmt(tk)}</div></div>
   <div class="hero">
+    <div data-3d="lokma"></div>
     <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FFD43B" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${n}/${STEPS.length}</b></div>
     <span class="lv">${ic("star")} ${S.level} · ${LEVEL_INFO[S.level][0]}</span>
     <h1>${full?"Bugünün lokması tamam!":"Bugünün lokması"}</h1>
@@ -908,7 +911,7 @@ function aboutHTML(){
 /* ---------- Karşılama ---------- */
 let obLevel="A1";
 function onboarding(){
-  openSheet(`<div class="center" style="padding-top:6px"><div class="brand" style="justify-content:center;font-size:24px"><span class="logo" style="width:44px;height:44px;font-size:19px;border-radius:14px">Aa</span>Lokma İngilizce</div>
+  openSheet(`<div class="center" style="padding-top:2px"><div data-3d="lokma" style="height:118px;margin:-6px 0 6px"></div><div class="brand" style="justify-content:center;font-size:24px"><span class="logo" style="width:44px;height:44px;font-size:19px;border-radius:14px">Aa</span>Lokma İngilizce</div>
     <h2 class="mt16">Her gün <span class="mark">5 dakikada</span> İngilizce</h2>
     <p class="muted mt8">Her gün küçük bir lokma: 5 kelime, mini test, bir kalıp ve gerçek hayatta bir görev. Az ama her gün; işte kalıcı öğrenmenin sırrı.</p></div>
     <div class="field mt16"><label>Seviyen ne?</label><div id="obLevels">${levelChoices("ob-level",obLevel)}</div></div>
@@ -1192,5 +1195,6 @@ a[href*="shopier.com"].hg1x-bare{display:inline-flex;align-items:center;gap:.35e
 })();
 </script>
 <!-- HG1X:end -->
+<script src="/hergun1proje/3d.js?v=1" defer></script>
 </body>
 </html>

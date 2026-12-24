@@ -1,7 +1,7 @@
 // Lokma İngilizce — çevrimdışı çalışma (service worker)
 // Sayfa her açılışta önce internetten güncellenir; internet yoksa kayıtlı kopya açılır.
 // İçerikte büyük bir değişiklik yaparsan aşağıdaki sürüm numarasını artır (v1 → v2).
-const CACHE = "lokma-ingilizce-v7";
+const CACHE = "lokma-ingilizce-v8";
 const CORE = ["./", "./index.html", "./data.js", "./share.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -10,7 +10,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k=>k.startsWith('lokma-ingilizce-')&&k!==CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
